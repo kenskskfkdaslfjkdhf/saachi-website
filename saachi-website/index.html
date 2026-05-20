@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Personal Website</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg: #0c0e12; --bg-elevated: #11141a; --surface: #161a22; --surface-hover: #1c212c;
+            --text: #e6e8ec; --text-secondary: #8b92a3; --text-tertiary: #4a5060;
+            --accent: #6366f1; --accent-secondary: #8b5cf6; --accent-glow: rgba(99, 102, 241, 0.2);
+            --border: #1e2330; --border-hover: #2a3040;
+            --love-accent: #ec4899; --love-glow: rgba(236, 72, 153, 0.2);
+        }
+        body {
+            font-family: 'Manrope', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+        .mesh-bg {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; overflow: hidden; pointer-events: none;
+        }
+        .mesh-orb {
+            position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.15;
+            animation: meshFloat 15s infinite ease-in-out;
+        }
+        .mesh-orb:nth-child(1) { width: 500px; height: 500px; background: var(--accent); top: -10%; left: -10%; animation-delay: 0s; }
+        .mesh-orb:nth-child(2) { width: 400px; height: 400px; background: var(--accent-secondary); bottom: -15%; right: -10%; animation-delay: -5s; }
+        .mesh-orb:nth-child(3) { width: 350px; height: 350px; background: #ec4899; top: 50%; left: 50%; animation-delay: -10s; }
+        @keyframes meshFloat {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(60px, -40px) scale(1.1); }
+            50% { transform: translate(-40px, 30px) scale(0.95); }
+            75% { transform: translate(30px, 50px) scale(1.05); }
+        }
+        .particles {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; pointer-events: none; overflow: hidden;
+        }
+        .particle {
+            position: absolute; width: 2px; height: 2px; background: var(--accent);
+            border-radius: 50%; opacity: 0; animation: particleRise 12s infinite linear;
+        }
+        @keyframes particleRise {
+            0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+            10% { opacity: 0.6; } 90% { opacity: 0.6; }
+            100% { transform: translateY(-10vh) translateX(100px); opacity: 0; }
+        }
+        nav {
+            background: rgba(12, 14, 18, 0.8); backdrop-filter: blur(30px);
+            border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 1000; padding: 0 30px;
+        }
+        .nav-inner {
+            max-width: 1100px; margin: 0 auto; display: flex;
+            justify-content: space-between; align-items: center; height: 72px;
+        }
+        .nav-logo {
+            font-family: 'Space Mono', monospace; font-size: 0.9em; font-weight: 700;
+            color: var(--text); letter-spacing: -0.5px; display: flex; align-items: center; gap: 8px;
+        }
+        .nav-logo::before {
+            content: ''; width: 8px; height: 8px; background: var(--accent);
+            border-radius: 2px; animation: logoPulse 2s infinite;
+        }
+        @keyframes logoPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(0.8); } }
+        nav ul {
+            list-style: none; display: flex; gap: 6px;
+            background: var(--surface); padding: 6px; border-radius: 100px; border: 1px solid var(--border);
+        }
+        nav ul li a {
+            display: block; padding: 10px 20px; color: var(--text-secondary);
+            text-decoration: none; font-weight: 500; font-size: 0.82em;
+            border-radius: 100px; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer; position: relative; overflow: hidden;
+        }
+        nav ul li a::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+            opacity: 0; transition: opacity 0.3s ease; border-radius: 100px; z-index: -1;
+        }
+        nav ul li a:hover { color: var(--text); }
+        nav ul li a.active { color: #fff; }
+        nav ul li a.active::before { opacity: 1; }
+        .container { max-width: 1000px; margin: 0 auto; padding: 50px 25px; min-height: calc(100vh - 72px); }
+        .page { display: none; }
+        .page.active { display: block; animation: pageReveal 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+        @keyframes pageReveal {
+            from { opacity: 0; transform: translateY(30px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .home-hero {
+            display: flex; flex-direction: column; align-items: center;
+            text-align: center; padding: 80px 20px 60px; position: relative;
+        }
+        .profile-orbit { position: relative; width: 220px; height: 220px; margin-bottom: 40px; }
+        .orbit-ring {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 260px; height: 260px; border: 1px dashed var(--border-hover);
+            border-radius: 50%; animation: orbitSpin 20s linear infinite;
+        }
+        .orbit-ring::before {
+            content: ''; position: absolute; top: -4px; left: 50%; transform: translateX(-50%);
+            width: 8px; height: 8px; background: var(--accent); border-radius: 50%;
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+        @keyframes orbitSpin {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+        .profile-frame {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 200px; height: 200px; border-radius: 50%; overflow: hidden;
+            border: 3px solid var(--border); cursor: zoom-in;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); z-index: 2;
+        }
+        .profile-frame:hover {
+            border-color: var(--accent);
+            box-shadow: 0 0 40px var(--accent-glow), 0 0 80px rgba(99, 102, 241, 0.1);
+            transform: translate(-50%, -50%) scale(1.05);
+        }
+        .profile-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .profile-placeholder {
+            width: 100%; height: 100%;
+            background: linear-gradient(135deg, var(--surface), var(--bg-elevated));
+            display: flex; align-items: center; justify-content: center;
+            color: var(--text-tertiary); font-size: 0.85em;
+        }
+        .home-hero .greeting {
+            font-family: 'Space Mono', monospace; font-size: 0.75em; color: var(--accent);
+            margin-bottom: 16px; text-transform: uppercase; letter-spacing: 3px;
+        }
+        .home-hero h1 { font-size: 3.5em; font-weight: 800; margin-bottom: 12px; color: var(--text); letter-spacing: -2px; line-height: 1.1; }
+        .home-hero .tagline { color: var(--text-secondary); font-size: 1.15em; margin-bottom: 24px; font-weight: 400; }
+        .home-hero .bio { color: var(--text-secondary); font-size: 1em; line-height: 1.8; max-width: 500px; }
+        .typing-cursor { display: inline-block; width: 2px; height: 1.1em; background: var(--accent); margin-left: 4px; animation: blink 1s step-end infinite; vertical-align: text-bottom; }
+        @keyframes blink { 50% { opacity: 0; } }
+        .stats-row {
+            display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px;
+            margin: 50px 0; padding: 30px 0;
+            border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+        }
+        .stat-box { text-align: center; position: relative; }
+        .stat-box:not(:last-child)::after {
+            content: ''; position: absolute; right: 0; top: 20%; height: 60%; width: 1px; background: var(--border);
+        }
+        .stat-number {
+            font-family: 'Space Mono', monospace; font-size: 1.6em; font-weight: 700;
+            background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; line-height: 1;
+        }
+        .stat-label { color: var(--text-tertiary); font-size: 0.75em; margin-top: 8px; text-transform: uppercase; letter-spacing: 1px; }
+        .home-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+        .home-card {
+            background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+            padding: 30px 24px; transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer; position: relative; overflow: hidden;
+        }
+        .home-card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+            opacity: 0; transition: opacity 0.4s ease; z-index: 0;
+        }
+        .home-card:hover::before { opacity: 0.05; }
+        .home-card:hover { border-color: var(--border-hover); transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+        .home-card > * { position: relative; z-index: 1; }
+        .home-card .icon-wrap {
+            width: 44px; height: 44px; background: var(--bg-elevated); border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 16px; font-size: 1.3em; transition: all 0.3s ease;
+        }
+        .home-card:hover .icon-wrap { background: var(--accent-glow); transform: scale(1.1); }
+        .home-card h3 { font-size: 1.1em; margin-bottom: 6px; color: var(--text); font-weight: 700; }
+        .home-card p { color: var(--text-secondary); font-size: 0.85em; }
+        .section-header {
+            margin-bottom: 45px; padding-top: 20px; display: flex; align-items: center; gap: 16px;
+        }
+        .section-header .badge {
+            font-family: 'Space Mono', monospace; font-size: 0.7em; color: var(--accent);
+            border: 1px solid var(--accent); padding: 6px 12px; border-radius: 100px;
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+        .section-header h2 { font-size: 2.2em; font-weight: 800; color: var(--text); letter-spacing: -1px; }
+        .section-header .line { flex: 1; height: 1px; background: linear-gradient(90deg, var(--border), transparent); }
+        .about-layout { display: grid; grid-template-columns: 1.1fr 1fr; gap: 50px; align-items: start; }
+        .about-text { padding: 5px 0; }
+        .about-text .lead { font-size: 1.2em; color: var(--text); margin-bottom: 20px; line-height: 1.7; font-weight: 500; }
+        .about-text p { color: var(--text-secondary); margin-bottom: 16px; font-size: 0.95em; line-height: 1.8; }
+        .about-details { margin-top: 30px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .about-details .detail {
+            background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+            padding: 16px; transition: all 0.3s ease;
+        }
+        .about-details .detail:hover { border-color: var(--border-hover); transform: translateY(-2px); }
+        .about-details .detail .label {
+            font-family: 'Space Mono', monospace; font-size: 0.7em; color: var(--text-tertiary);
+            text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; display: block;
+        }
+        .about-details .detail .value { color: var(--text); font-size: 0.95em; font-weight: 600; }
+        .about-photos { display: flex; flex-direction: column; gap: 16px; }
+        .about-photo {
+            border-radius: 16px; overflow: hidden; border: 1px solid var(--border);
+            transition: all 0.4s ease; cursor: zoom-in; position: relative;
+        }
+        .about-photo::after {
+            content: 'Click to expand'; position: absolute; bottom: 12px; right: 12px;
+            background: rgba(12, 14, 18, 0.8); color: var(--text-secondary);
+            padding: 4px 10px; border-radius: 6px; font-size: 0.7em;
+            font-family: 'Space Mono', monospace; opacity: 0; transition: opacity 0.3s ease;
+        }
+        .about-photo:hover::after { opacity: 1; }
+        .about-photo:hover { border-color: var(--border-hover); transform: translateY(-4px); box-shadow: 0 12px 30px rgba(0,0,0,0.2); }
+        .about-photo img { width: 100%; height: 200px; object-fit: cover; display: block; transition: transform 0.5s ease; }
+        .about-photo:hover img { transform: scale(1.05); }
+        .about-photo .placeholder {
+            width: 100%; height: 200px;
+            background: linear-gradient(135deg, var(--surface), var(--bg-elevated));
+            display: flex; align-items: center; justify-content: center;
+            color: var(--text-tertiary); font-size: 0.85em;
+        }
+        .family-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 35px; }
+        .family-card {
+            background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+            overflow: hidden; transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); position: relative;
+        }
+        .family-card:hover { border-color: var(--border-hover); transform: translateY(-6px) rotate(0.5deg); box-shadow: 0 20px 40px rgba(0,0,0,0.25); }
+        .family-card .photo-wrap { width: 100%; height: 280px; overflow: hidden; position: relative; cursor: zoom-in; }
+        .family-card .photo-wrap .overlay {
+            position: absolute; bottom: 0; left: 0; width: 100%;
+            padding: 30px 20px 20px;
+            background: linear-gradient(to top, rgba(22, 26, 34, 0.95), transparent); z-index: 2;
+        }
+        .family-card .photo-wrap .overlay h4 { font-size: 1.2em; color: var(--text); font-weight: 700; }
+        .family-card .photo-wrap .overlay .relation {
+            font-family: 'Space Mono', monospace; font-size: 0.7em; color: var(--accent);
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+        .family-card img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; }
+        .family-card:hover img { transform: scale(1.08); }
+        .family-card .placeholder {
+            width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+            color: var(--text-tertiary); font-size: 0.9em;
+        }
+        .family-card:nth-child(1) .placeholder { background: linear-gradient(135deg, #1a1f2e, #252b3d); }
+        .family-card:nth-child(2) .placeholder { background: linear-gradient(135deg, #1f1a2e, #2b253d); }
+        .family-card:nth-child(3) .placeholder { background: linear-gradient(135deg, #1a2e1f, #253d2b); }
+        .family-card:nth-child(4) .placeholder { background: linear-gradient(135deg, #2e1a1f, #3d252b); }
+        .family-card:nth-child(5) .placeholder { background: linear-gradient(135deg, #1f2e2e, #253d3d); }
+        .family-card .info { padding: 20px; }
+        .family-card .info p { color: var(--text-secondary); font-size: 0.9em; line-height: 1.6; }
+        .family-story {
+            background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+            padding: 35px; position: relative; overflow: hidden;
+        }
+        .family-story::before {
+            content: '"'; position: absolute; top: -10px; left: 20px;
+            font-size: 8em; color: var(--accent); opacity: 0.08; font-family: serif; line-height: 1;
+        }
+        .family-story p { color: var(--text-secondary); font-size: 1em; line-height: 1.8; position: relative; z-index: 1; }
+        .love-hero { text-align: center; padding: 40px 20px 50px; }
+        .love-hero .greeting {
+            font-family: 'Space Mono', monospace; font-size: 0.75em; color: var(--love-accent);
+            margin-bottom: 16px; text-transform: uppercase; letter-spacing: 3px;
+        }
+        .love-hero h1 { font-size: 3em; font-weight: 800; margin-bottom: 12px; color: var(--text); letter-spacing: -2px; line-height: 1.1; }
+        .love-hero .tagline { color: var(--text-secondary); font-size: 1.15em; margin-bottom: 24px; font-weight: 400; }
+        .love-hero .bio { color: var(--text-secondary); font-size: 1em; line-height: 1.8; max-width: 500px; margin: 0 auto; }
+        .love-couple { display: flex; justify-content: center; align-items: center; gap: 30px; margin: 40px 0; flex-wrap: wrap; }
+        .love-person { text-align: center; position: relative; }
+        .love-person .love-frame {
+            width: 180px; height: 180px; border-radius: 50%; overflow: hidden;
+            border: 3px solid var(--love-accent); cursor: zoom-in;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative; margin: 0 auto 16px;
+        }
+        .love-person .love-frame:hover {
+            border-color: var(--love-accent);
+            box-shadow: 0 0 40px var(--love-glow), 0 0 80px rgba(236, 72, 153, 0.1);
+            transform: scale(1.05);
+        }
+        .love-person .love-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .love-person .love-frame .placeholder {
+            width: 100%; height: 100%;
+            background: linear-gradient(135deg, #2e1a2e, #3d253d);
+            display: flex; align-items: center; justify-content: center;
+            color: var(--text-tertiary); font-size: 0.85em;
+        }
+        .love-person h3 { font-size: 1.3em; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+        .love-person .role {
+            font-family: 'Space Mono', monospace; font-size: 0.75em; color: var(--love-accent);
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+        .love-heart { font-size: 2.5em; color: var(--love-accent); animation: heartbeat 1.5s infinite; filter: drop-shadow(0 0 10px var(--love-glow)); }
+        @keyframes heartbeat { 0%, 100% { transform: scale(1); } 25% { transform: scale(1.1); } 50% { transform: scale(1); } 75% { transform: scale(1.05); } }
+        .love-timeline { margin-top: 50px; }
+        .love-timeline .timeline-header { text-align: center; margin-bottom: 40px; }
+        .love-timeline .timeline-header h3 { font-size: 1.8em; font-weight: 800; color: var(--text); margin-bottom: 8px; }
+        .love-timeline .timeline-header p { color: var(--text-secondary); font-size: 0.95em; }
+        .timeline-list { display: flex; flex-direction: column; gap: 24px; max-width: 700px; margin: 0 auto; }
+        .timeline-item {
+            background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+            padding: 24px 28px; display: flex; gap: 20px; align-items: flex-start;
+            transition: all 0.3s ease; position: relative; overflow: hidden;
+        }
+        .timeline-item::before {
+            content: ''; position: absolute; left: 0; top: 0; width: 4px; height: 100%;
+            background: linear-gradient(to bottom, var(--love-accent), var(--accent-secondary));
+            transform: scaleY(0); transform-origin: top; transition: transform 0.4s ease;
+        }
+        .timeline-item:hover::before { transform: scaleY(1); }
+        .timeline-item:hover { border-color: var(--border-hover); transform: translateX(6px); }
+        .timeline-date { flex-shrink: 0; width: 60px; text-align: center; }
+        .timeline-date .month { font-family: 'Space Mono', monospace; font-size: 0.7em; color: var(--love-accent); text-transform: uppercase; letter-spacing: 1px; }
+        .timeline-date .year { font-family: 'Space Mono', monospace; font-size: 1.1em; font-weight: 700; color: var(--text); }
+        .timeline-content h4 { font-size: 1.1em; color: var(--text); font-weight: 700; margin-bottom: 6px; }
+        .timeline-content p { color: var(--text-secondary); font-size: 0.9em; line-height: 1.7; }
+        .love-gallery { margin-top: 50px; }
+        .love-gallery .gallery-header { text-align: center; margin-bottom: 30px; }
+        .love-gallery .gallery-header h3 { font-size: 1.8em; font-weight: 800; color: var(--text); margin-bottom: 8px; }
+        .love-gallery .gallery-header p { color: var(--text-secondary); font-size: 0.95em; }
+        .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+        .gallery-item {
+            border-radius: 16px; overflow: hidden; border: 1px solid var(--border);
+            cursor: zoom-in; transition: all 0.4s ease; position: relative; aspect-ratio: 1;
+        }
+        .gallery-item:hover { border-color: var(--love-accent); transform: scale(1.03); box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .gallery-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.5s ease; }
+        .gallery-item:hover img { transform: scale(1.1); }
+        .gallery-item .placeholder {
+            width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+            color: var(--text-tertiary); font-size: 0.85em;
+            background: linear-gradient(135deg, #2e1a2e, #3d253d);
+        }
+        .love-quote {
+            margin-top: 50px;
+            background: linear-gradient(135deg, rgba(236, 72, 153, 0.08), rgba(139, 92, 246, 0.08));
+            border: 1px solid var(--border); border-radius: 20px;
+            padding: 40px; text-align: center; position: relative; overflow: hidden;
+        }
+        .love-quote::before {
+            content: '"'; position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+            font-size: 8em; color: var(--love-accent); opacity: 0.1; font-family: serif; line-height: 1;
+        }
+        .love-quote p { color: var(--text-secondary); font-size: 1.1em; line-height: 1.8; position: relative; z-index: 1; font-style: italic; max-width: 600px; margin: 0 auto; }
+        .love-quote .quote-author { margin-top: 16px; font-family: 'Space Mono', monospace; font-size: 0.8em; color: var(--love-accent); }
+        .achievements-list { display: flex; flex-direction: column; gap: 20px; }
+        .achievement-card {
+            background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+            padding: 30px; display: flex; gap: 24px; align-items: flex-start;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); position: relative; overflow: hidden;
+        }
+        .achievement-card::before {
+            content: ''; position: absolute; left: 0; top: 0; width: 4px; height: 100%;
+            background: linear-gradient(to bottom, var(--accent), var(--accent-secondary));
+            transform: scaleY(0); transform-origin: top; transition: transform 0.4s ease;
+        }
+        .achievement-card:hover::before { transform: scaleY(1); }
+        .achievement-card:hover { border-color: var(--border-hover); transform: translateX(8px); box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .achievement-num {
+            flex-shrink: 0; width: 52px; height: 52px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+            color: #fff; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+            font-family: 'Space Mono', monospace; font-size: 1.1em; font-weight: 700;
+            box-shadow: 0 4px 15px var(--accent-glow);
+        }
+        .achievement-body h4 { font-size: 1.2em; margin-bottom: 4px; color: var(--text); font-weight: 700; }
+        .achievement-body .year { font-family: 'Space Mono', monospace; color: var(--accent); font-size: 0.78em; font-weight: 500; letter-spacing: 1px; margin-bottom: 8px; display: block; }
+        .achievement-body p { color: var(--text-secondary); line-height: 1.7; font-size: 0.92em; }
+        .hobbies-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .hobby-item {
+            background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+            overflow: hidden; transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); position: relative;
+        }
+        .hobby-item:hover { border-color: var(--border-hover); transform: translateY(-8px) scale(1.02); box-shadow: 0 20px 40px rgba(0,0,0,0.25); }
+        .hobby-item .hobby-img { width: 100%; height: 200px; overflow: hidden; position: relative; cursor: zoom-in; }
+        .hobby-item .hobby-img .hobby-overlay {
+            position: absolute; bottom: 0; left: 0; width: 100%;
+            padding: 40px 16px 16px;
+            background: linear-gradient(to top, var(--surface), transparent); z-index: 2;
+        }
+        .hobby-item .hobby-img .hobby-overlay h3 { font-size: 1.1em; color: var(--text); font-weight: 700; }
+        .hobby-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; }
+        .hobby-item:hover img { transform: scale(1.1); }
+        .hobby-item .placeholder {
+            width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+            color: var(--text-tertiary); font-size: 0.85em;
+        }
+        .hobby-item:nth-child(1) .placeholder { background: linear-gradient(135deg, #1a1f2e, #252b3d); }
+        .hobby-item:nth-child(2) .placeholder { background: linear-gradient(135deg, #1f1a2e, #2b253d); }
+        .hobby-item:nth-child(3) .placeholder { background: linear-gradient(135deg, #1a2e1f, #253d2b); }
+        .hobby-item .hobby-content { padding: 16px 20px 22px; }
+        .hobby-item .hobby-content p { color: var(--text-secondary); font-size: 0.88em; line-height: 1.7; margin-bottom: 12px; }
+        .hobby-item .hobby-tag {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: var(--bg-elevated); color: var(--accent);
+            padding: 5px 12px; border-radius: 100px;
+            font-size: 0.72em; font-weight: 600; font-family: 'Space Mono', monospace;
+        }
+        .hobby-item .hobby-tag::before { content: ''; width: 6px; height: 6px; background: var(--accent); border-radius: 50%; animation: tagPulse 2s infinite; }
+        @keyframes tagPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+        .lightbox {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(8, 10, 14, 0.95); backdrop-filter: blur(20px);
+            z-index: 9999; justify-content: center; align-items: center;
+            cursor: zoom-out; animation: fadeIn 0.3s ease;
+        }
+        .lightbox.active { display: flex; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .lightbox img {
+            max-width: 85%; max-height: 85%; border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 40px var(--accent-glow);
+            animation: zoomIn 0.3s cubic-bezier(0.4, 0, 0.2, 1); object-fit: contain;
+        }
+        @keyframes zoomIn { from { transform: scale(0.8) rotate(-2deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+        .lightbox-close {
+            position: absolute; top: 25px; right: 35px; color: var(--text-tertiary);
+            font-size: 2.2em; cursor: pointer; transition: all 0.3s ease; line-height: 1;
+            width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 12px;
+        }
+        .lightbox-close:hover { color: var(--text); background: var(--surface); }
+        footer {
+            background: var(--surface); border-top: 1px solid var(--border);
+            color: var(--text-tertiary); text-align: center; padding: 30px; margin-top: 50px;
+        }
+        footer p { font-size: 0.8em; letter-spacing: 0.5px; font-family: 'Space Mono', monospace; }
+        @media (max-width: 768px) {
+            .home-hero h1 { font-size: 2.4em; }
+            .stats-row { grid-template-columns: repeat(3, 1fr); }
+            .stat-box:nth-child(3)::after { display: none; }
+            .home-cards { grid-template-columns: 1fr 1fr; }
+            .about-layout { grid-template-columns: 1fr; }
+            .about-details { grid-template-columns: 1fr; }
+            .family-grid { grid-template-columns: 1fr; }
+            .hobbies-row { grid-template-columns: 1fr; }
+            .achievement-card { flex-direction: column; gap: 18px; }
+            .nav-inner { flex-direction: column; height: auto; padding: 12px 0; gap: 12px; }
+            nav ul { flex-wrap: wrap; justify-content: center; }
+            .orbit-ring { width: 220px; height: 220px; }
+            .profile-frame { width: 160px; height: 160px; }
+            .love-couple { flex-direction: column; gap: 20px; }
+            .love-heart { transform: rotate(90deg); }
+            .gallery-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+<base target="_blank">
+<base target="_blank">
+</head>
+<body>
+
+    <div class="mesh-bg">
+        <div class="mesh-orb"></div>
+        <div class="mesh-orb"></div>
+        <div class="mesh-orb"></div>
+    </div>
+    <div class="particles" id="particles"></div>
+
+    <nav>
+        <div class="nav-inner">
+            <div class="nav-logo">portfolio</div>
+            <ul>
+                <li><a href="#" class="nav-link active" data-page="home">Home</a></li>
+                <li><a href="#" class="nav-link" data-page="about">About</a></li>
+                <li><a href="#" class="nav-link" data-page="family">Family</a></li>
+                <li><a href="#" class="nav-link" data-page="love">Love</a></li>
+                <li><a href="#" class="nav-link" data-page="achievements">Wins</a></li>
+                <li><a href="#" class="nav-link" data-page="hobbies">Hobbies</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <div id="home" class="page active">
+            <div class="home-hero">
+                <div class="profile-orbit">
+                    <div class="orbit-ring"></div>
+                    <div class="profile-frame" onclick="openLightbox(this)">
+                        <img src="images/56a2d7ec-5db0-4e8c-a1f2-f7fcde5bcbf3.jpg" alt="Kristine Photo">
+                    </div>
+                </div>
+                <div class="greeting">Welcome to my space</div>
+                <h1> Kristine Bernadette A. Antonio </h1>
+                <p class="tagline"> LOVER </p>
+                <p class="bio"> A page full of moments and milestones where I will share to you my journey, the people I love, what I've achieved, and what keeps me going<span class="typing-cursor"></span></p>
+            </div>
+            <div class="home-cards">
+                <div class="home-card" onclick="document.querySelector('[data-page=about]').click()">
+                    <div class="icon-wrap">&#9670;</div>
+                    <h3>About Me</h3>
+                    <p>Who I am today</p>
+                </div>
+                <div class="home-card" onclick="document.querySelector('[data-page=family]').click()">
+                    <div class="icon-wrap">&#9671;</div>
+                    <h3>My Family</h3>
+                    <p>The people I cherish</p>
+                </div>
+                <div class="home-card" onclick="document.querySelector('[data-page=love]').click()">
+                    <div class="icon-wrap">&#9829;</div>
+                    <h3>My Love</h3>
+                    <p>Two hearts, one story</p>
+                </div>
+                <div class="home-card" onclick="document.querySelector('[data-page=achievements]').click()">
+                    <div class="icon-wrap">&#9672;</div>
+                    <h3>Achievements</h3>
+                    <p>What I'm proud of</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="about" class="page">
+            <div class="section-header">
+                <span class="badge">01</span>
+                <h2>About Me</h2>
+                <div class="line"></div>
+            </div>
+            <div class="about-layout">
+                <div class="about-text">
+                    <p class="lead">Hi, I am Kristine Bernadette Alba Antonio. I enjoy playing taekwondo and love spending my time on hobbies like playing the guitar and drawing. I also like fixing things in my own unique way.</p>
+                    <p>I come from a family of five. My father, Johny R. Antonio, was a loving and hardworking man who passed away in 2021 during the COVID pandemic. </p>
+                     <p>My mother, Eleonor Alba Antonio, is self-employed, and together with my father, they built our family business, J & E Cargo Forwarding Services, through years of dedication and hard work.</p>
+                    <div class="about-details">
+                        <div class="detail">
+                            <span class="label">Age</span>
+                            <span class="value">20 years old</span>
+                        </div>
+                        <div class="detail">
+                            <span class="label">Location</span>
+                            <span class="value">Sangat, M'lang North Cotabato</span>
+                        </div>
+                        <div class="detail">
+                            <span class="label">Passion</span>
+                            <span class="value">Taekwondo & Music</span>
+                        </div>
+                        <div class="detail">
+                            <span class="label">Motto</span>
+                            <span class="value">"Stay strong, stay kind"</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="about-photos">
+                    <div class="about-photo" onclick="openLightbox(this)">
+                       <img src="images/805038ec-fd1e-4b9f-9aa1-c5f1c0363426.jpg" alt="Photo 1">
+                    </div>
+                    <div class="about-photo" onclick="openLightbox(this)">
+                        <img src="images/69b7a13d-ab32-4bc4-85bd-e8cadf8a6e4a.jpg" alt="Photo 2">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="family" class="page">
+            <div class="section-header">
+                <span class="badge">02</span>
+                <h2>My Family</h2>
+                <div class="line"></div>
+            </div>
+            <div class="family-grid">
+                <div class="family-card">
+                    <div class="photo-wrap" onclick="openLightbox(this)">
+                        <img src="images/d084ce20-472f-4e02-aedd-21b6f8e2c602.jpg" alt="Father's Photo">
+                        <div class="overlay">
+                            <div class="relation">My Father</div>
+                            <h4> Johny R. Antonio</h4>
+                        </div>
+                    </div>
+                    <div class="info">
+                        <p> During the COVID pandemic, my dad was taken from us without warning. Although his passing brought us pain that words could never fully explain, he left us with the most important lessons of our lives.
+My Dad's name is Johny R. Antonio. He was a very hardworking man who always prioritized his family despite his condition. He was the kind of father who would do everything just to make sure his children experienced the kind of life he never had. He will always be the only man I will ever love.
+Despite his busy schedule at work, he still did his best to make time for us and make up for the moments he missed. My dad taught me never to settle for the bare minimum and to always strive for better things in life. We never had to worry too much about the cruelty of the world because he was always there, protecting and shielding us from it. Even though he is no longer with us, the memories, guidance, and love he gave us continue to live in our hearts every single day.</p>
+                    </div>
+                </div>
+                <div class="family-card">
+                    <div class="photo-wrap" onclick="openLightbox(this)">
+                        <img src="images/0d741317-947d-4fa7-8da6-69a5eb7e19a3.jpg" alt="Mother's Photo">
+                        <div class="overlay">
+                            <div class="relation">My Mother</div>
+                            <h4>Eleonor Alba Antonio</h4>
+                        </div>
+                    </div>
+                    <div class="info">
+                        <p>My mother, Eleonor Alba Antonio, is a strong, independent, and hardworking woman. Although she is not very good at expressing her love through words, she always makes sure to give us the finest things in life in the best way she can. Ever since we were little, my mom would always share her dream of helping other people, and she has already done this more times than I could ever remember.
+Despite the fact that we were barely above average compared to other families, my mom remained generous and kindhearted. She would always find ways to help those in need, even when we ourselves did not have much. She taught us that true wealth is not measured by money, but by the kindness and compassion we show to others.
+My mother is the kind of person who silently sacrifices for her family without asking for anything in return. She carries our problems as if they were her own and continues to stay strong no matter how difficult life becomes. Through her actions, she taught me the importance of resilience, humility, and selflessness. Everything she does comes from a place of love, and I will always admire her strength and dedication for our family.</p>
+                    </div>
+                </div>
+                <div class="family-card">
+                    <div class="photo-wrap" onclick="openLightbox(this)">
+                        <img src="images/26b1ccde-4eb0-4146-a4f7-cbe48ecc168f.jpg" alt="Eldest Brother's Photo">
+                        <div class="overlay">
+                            <div class="relation">My Eldest Brother</div>
+                            <h4>Louie Keith John A. Antonio</h4>
+                        </div>
+                    </div>
+                    <div class="info">
+                        <p> My older brother, Louie Keith John A. Antonio, is currently the one managing our family business together with our mom. He already has a family of his own — a loving wife and two sons. Despite having many responsibilities, he continues to do his best to support both his own family and ours.
+Growing up, my brother has always been someone I look up to because of his determination and sense of responsibility. He works hard not only to provide for his family but also to continue the sacrifices and values our parents taught us. Even with the pressure of balancing work, fatherhood, and family matters, he remains patient and dedicated to the people he loves.
+As a father, he strives to give his children a good life and guide them the same way our parents guided us. He may not always express himself through words, but his actions show how much he cares for his family. Seeing him work hard and stay committed inspires me to become responsible and hardworking in my own way as well.</p>
+                    </div>
+                </div>
+                <div class="family-card">
+                    <div class="photo-wrap" onclick="openLightbox(this)">
+                        <img src="images/68f27e41-5fbb-4fb5-8b06-3d39c990d786.jpg" alt="Sister's Photo">
+                        <div class="overlay">
+                            <div class="relation">My Sister</div>
+                            <h4>Arianne Nicole A. Antonio</h4>
+                        </div>
+                    </div>
+                    <div class="info">
+                        <p> My older sister, Arianne Nicole A. Antonio, is the closest person to me in our family. We get along in many things and share a lot of the same interests, which makes it easy for us to bond and understand each other. One of the things we enjoy the most is spending time joking around and playing with our dogs, creating fun and memorable moments together at home.
+She is someone I can always rely on whenever I need advice, comfort, or simply someone to talk to. No matter what mood I am in, she always finds a way to make me laugh and lighten the atmosphere. Our bond is built not only on being siblings but also on being close friends who support each other through different challenges in life.</p>
+                    </div>
+                </div>
+                <div class="family-card">
+                    <div class="photo-wrap" onclick="openLightbox(this)">
+                        <img src="images/67d2c7ac-ff4d-42ef-acbb-2c7511705024.jpg" alt="Younger Brother Photo">
+                        <div class="overlay">
+                            <div class="relation">My Younger Brother</div>
+                            <h4> Zer Andre John A. Antonio</h4>
+                        </div>
+                    </div>
+                    <div class="info">
+                        <p> PANGIT
+
+                            My younger brother, Zer Andre John A. Antonio, is a joyful boy and always bring laughter to our family. He is always up for an adventure Despite being the youngest, he is wise beyond his years.
+his ability to make anyone feel comfortable. We have many shared interests, including playing video games
+
+                             </p>
+                    </div>
+                </div>
+            </div>
+            <div class="family-story">
+                <p>Our family may be small, but the love we share is endless. Through every challenge and every joy, we stand by each other. My father's memory lives on in the values he instilled in us, and my mother's strength continues to hold us together. My siblings and I may have our differences, but at the end of the day, we are each other's greatest support system. Family is not just about blood — it is about the bond we choose to nurture every single day.</p>
+            </div>
+            <div class="family-gallery">
+    <div class="gallery-header">
+        <h3>Family Gallery</h3>
+
+    </div>
+
+    <div class="gallery-grid">
+
+        <div class="gallery-item" onclick="openLightbox(this)">
+            <img src="images/325866cb-5afc-43a4-991f-3af2bd082924.jpg" alt="Photo 1">
+        </div>
+
+        <div class="gallery-item" onclick="openLightbox(this)">
+            <img src="images/2b67274a-957f-4169-a712-a5c10cda5bf6.jpg" alt="Photo 2">
+        </div>
+
+        <div class="gallery-item" onclick="openLightbox(this)">
+            <img src="images/2b6abcca-0ca3-4604-8a3c-5a59647317e5.jpg" alt="Photo 3">
+        </div>
+
+        <div class="gallery-item" onclick="openLightbox(this)">
+            <img src="images/de919538-5ae6-4c87-8ba5-cf6c87847cb3.jpg" alt="Family Photo 4">
+        </div>
+
+        <div class="gallery-item" onclick="openLightbox(this)">
+            <img src="images/914e233a-0de7-4c6a-8f92-ea128fc2b973.jpg" alt="Family Photo 5">
+        </div>
+
+        <div class="gallery-item" onclick="openLightbox(this)">
+            <img src="images/d0f97acf-ba39-4660-8c28-3926cb782ed2.jpg" alt="Family Photo 6">
+        </div>
+
+        <div class="gallery-item" onclick="openLightbox(this)">
+            <img src="images/510ba133-b448-499a-aba0-971f538e4240.jpg"alt="Family Photo 7">
+        </div>
+        
+        <div class="gallery-item" onclick="openLightbox(this)">
+            <img src="images/0d161014-1ce3-4e92-895d-3609af2bc43b.jpg" alt="Family Photo 8">
+        </div>
+
+        <div class="gallery-item" onclick="openLightbox(this)">
+            <img src="images/494cbbb0-8183-4bd6-b6d8-8ea91f098869.jpg" alt="Family Photo 9">
+        </div>
+
+    </div>
+</div>
+        </div>
+
+        <div id="love" class="page">
+            <div class="section-header">
+                <span class="badge">&#9829;</span>
+                <h2>My Love</h2>
+                <div class="line"></div>
+            </div>
+            <div class="love-hero">
+                <div class="greeting">The ones who hold my heart</div>
+                <h1>People I Cherish Most</h1>
+                <p class="tagline">Two souls who make my world brighter in their own special ways</p>
+                <p class="bio">This page is dedicated to Mama Inday and Saachi — two of the most important people in my life. Each holds a unique place in my heart, and I am grateful for both every single day.</p>
+            </div>
+            <div class="love-couple">
+                <div class="love-person">
+                    <div class="love-frame" onclick="openLightbox(this)">
+                        <img src="images/62a22f7b-76f9-4978-8f65-57f1b108e04c.jpg" alt="Mama Inday's Photo">
+                    </div>
+                    <h3>Mama Inday</h3>
+                    <span class="role"> The one who raised me </span>
+                </div>
+                <div class="love-heart">&#9825;</div>
+                <div class="love-person">
+                    <div class="love-frame" onclick="openLightbox(this)">
+                        <img src="images/5fffd291-4c34-4a9a-962f-7b07ba7c6fb9.jpg" alt="Saachi's Photo">
+                    </div>
+                    <h3>Saachi</h3>
+                    <span class="role"> BUROBOOMBOOM </span>
+                </div>
+            </div>
+                        <div class="love-timeline">
+                <div class="timeline-header">
+                    <h3>Moments with Mama Inday</h3>
+                    <p>The memories we have built together</p>
+                </div>
+                <div class="timeline-list">
+                    <div class="timeline-item">
+                        <div class="timeline-content">
+                            <h4>MAMA INDAY </h4>
+                            <p> this is my mama inday, my second mom who never left my side ever since i was little, she would always be there to support and comfort me in  my saddess moments.
+                                she makes the best food in the world and she is the best at giving advice, she is the one who taught me how to be strong and independent, she is the one who always reminds me that 
+                                i am capable of achieving anything i set my mind to, and she is the one who loves me unconditionally no matter what.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="love-timeline">
+                <div class="timeline-header">
+                    <h3>Moments with Saachi</h3>
+                    <p>The memories we have built together</p>
+                </div>
+                <div class="timeline-list">
+                    <div class="timeline-item">
+                        <div class="timeline-content">
+                            <h4>ANAK KO</h4>
+                            <p> This is my little Amaw, Saachi ko buroboomboom. she she is the most beautiful thing that ever came into my life. she is the most mischievous little child but the most loving baby I know. 
+                                she knows how to make me smile even in my worst days, she is the one who always reminds me to find joy in the little things and to never take life too seriously. she is the one who loves me unconditionally 
+                                and accepts me for who I am, and she is the one who will always hold a special place in my heart.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+<div class="love-gallery">
+                <div class="gallery-header">
+                    <h3>Shared Moments</h3>
+                    <p>Photos of the people I hold dear</p>
+                </div>
+                <div class="gallery-grid">
+                    <div class="gallery-item" onclick="openLightbox(this)">
+                        <img src="images/f3972431-a6c3-4293-9664-17ab4903edde.jpg" alt="With Mama Inday">
+                    </div>
+                    <div class="gallery-item" onclick="openLightbox(this)">
+                        <img src="images/4c6eeac3-4e1c-408b-9681-8df3ad9bc183.jpg" alt="With Saachi">
+                    </div>
+                    <div class="gallery-item" onclick="openLightbox(this)">
+                        <img src="images/13316804-774c-4083-8312-76922d766ee9.jpg" alt="Together">
+                    </div>
+                    <div class="gallery-item" onclick="openLightbox(this)">
+                        <img src="images/4aa61593-fd08-4f42-a445-33422b93467d.jpg"alt="Photo 4">
+                    </div>
+                    <div class="gallery-item" onclick="openLightbox(this)">
+                        <img src="images/6fda7e98-93c0-486d-9697-1a8bfc06cb0a.jpg" alt="Photo 5">
+                    </div>
+                    <div class="gallery-item" onclick="openLightbox(this)">
+                        <img src="images/a5af3ec5-e147-4738-9c91-3d39502096d7.jpg" alt="Photo 6">
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+
+        <div id="achievements" class="page">
+            <div class="section-header">
+                <span class="badge">03</span>
+                <h2>Achievements</h2>
+                <div class="line"></div>
+            </div>
+            <div class="achievements-list">
+                <div class="achievement-card">
+                    <div class="achievement-num">01</div>
+                    <div class="achievement-body">
+                        <span class="year">2024</span>
+                        <h4>Graduation</h4>
+                        <p>Graduated from highschool with honors and sport awards.</p>
+                    </div>
+                </div>
+                <div class="achievement-card">
+                    <div class="achievement-num">02</div>
+                    <div class="achievement-body">
+                        <span class="year"> 2023 </span> SRAA meet in Taekwondo
+                        <h4> </h4>
+                        <p> through presistent hardword. I've reach the SOCCSKSARGEN Regional Athletic Association in the sport of Taekwondo </p>
+                    </div>
+                </div>
+                <div class="achievement-card">
+                    <div class="achievement-num">03</div>
+                    <div class="achievement-body">
+                        <span class="year">2019</span>
+                        <h4> Summer Band </h4>
+                        <p> During the summer of 2019, me along with my siblings participated in the summer band program. We've performed on the Municipaly Gym with other participants. Through this experience, I learned the value of teamwork and dedication but also the importance of perseverance.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="hobbies" class="page">
+            <div class="section-header">
+                <span class="badge">04</span>
+                <h2>Hobbies</h2>
+                <div class="line"></div>
+            </div>
+            <div class="hobbies-row">
+                <div class="hobby-item">
+                    <div class="hobby-img" onclick="openLightbox(this)">
+                        <img src="images/9d040ebc-656a-4375-bbdb-51f7ccdd99d7.jpg" alt="Taekwondo">
+                        <div class="hobby-overlay">
+                            <h3>Taekwondo</h3>
+                        </div>
+                    </div>
+                    <div class="hobby-content">
+                        <p>Playing sports had become one of my favorites hobbies. not only keeps me from getting bored but also helps me stay disciplined and focused.</p>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+
+    </div>
+    <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+        <span class="lightbox-close">&times;</span>
+        <img src="" alt="Zoomed photo" id="lightbox-img">
+    </div>
+
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const navLinks = document.querySelectorAll('.nav-link');
+            const pages = document.querySelectorAll('.page');
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    pages.forEach(p => p.classList.remove('active'));
+                    this.classList.add('active');
+                    const pageId = this.getAttribute('data-page');
+                    document.getElementById(pageId).classList.add('active');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            });
+            const particlesContainer = document.getElementById('particles');
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 12 + 's';
+                particle.style.animationDuration = (8 + Math.random() * 8) + 's';
+                particlesContainer.appendChild(particle);
+            }
+        });
+        function openLightbox(element) {
+            const img = element.querySelector('img');
+            if (!img) return;
+            const lightbox = document.getElementById('lightbox');
+            const lightboxImg = document.getElementById('lightbox-img');
+            lightboxImg.src = img.src;
+            lightboxImg.alt = img.alt;
+            lightbox.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeLightbox() {
+            const lightbox = document.getElementById('lightbox');
+            lightbox.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeLightbox();
+        });
+    </script>
+
+</body>
+</html>
